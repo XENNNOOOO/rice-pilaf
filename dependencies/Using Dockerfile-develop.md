@@ -1,12 +1,12 @@
 # Using Dockerfile-development
 
-`Dockerfile-development` is a dockerfile that is intended to be used with VSCode's [Dev Container extension](https://code.visualstudio.com/docs/devcontainers/containers). This lets developers to quickly set up an environment that has the tools used for data preparation and running the web app. It mounts the codebase into the container, meaning the container has access to files outside of it. This allows for development without tearing down and building the container back up again just to see if it worked. This is intended for simultaneous development of data preparation pipelines and web application, but can also be used to work on either one.
+`Dockerfile-development` is a dockerfile intended to be used with VSCode's [Dev Container extension](https://code.visualstudio.com/docs/devcontainers/containers). This lets developers to quickly set up an environment that has the tools used for data preparation and running the web app. It mounts the codebase into the container, meaning any edit is immediately reflected inside the container. This allows for development without tearing down and rebuilding the container back up again just to see changes. This is intended for simultaneous development of data preparation pipelines and web application, but can also be used to work on either one.
 
 ## Requirements
 
 - Docker is installed.
 - The IDE used must be VSCode, since we need to use the Dev Container extension. If this is not possible, see [below for alternative](#using-without-vscode).
-- At least 10GB of free storage for both image and container, and depending on the dataset to be used, another ~24 GB for [data prep](https://github.com/bioinfodlsu/rice-pilaf/wiki/3.5.-Data-Preparation) or ~14 for [only app](https://github.com/bioinfodlsu/rice-pilaf/wiki/1.-Installation). Follow either links to find guides on how to download dataset.
+- At least 10GB of free storage for both image and container, and depending on the dataset to be used, another ~24 GB for [data preparation](https://github.com/bioinfodlsu/rice-pilaf/wiki/3.5.-Data-Preparation) or ~14 for [only running the app](https://github.com/bioinfodlsu/rice-pilaf/wiki/1.-Installation). Follow either links to find guides on how to download the datasets.
 - An internet connection.
 - Memory $\geq$ 8GB
 
@@ -15,7 +15,7 @@
 1. Clone the repo.
 2. Open it in VSCode.
 3. Download the [Dev Container Extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-4. Open Docker Desktop (to wake up the Docker Engine).
+4. On Windows, open Docker Desktop or run `docker desktop start`.
 4. Open the Command Palette (`Ctrl + Shift + P`) and search `Dev Containers: Rebuild and Reopen in Container`
 
 The Dev Container extension will find the `devcontainer.json` configuration file and will create an image and the container directly (this build step can take a long time since we're downloading tools from the internet). VSCode will present the editor after building. You can now develop as is, with the tools available through the built in terminal.
@@ -33,7 +33,7 @@ To close the environment, simply close VSCode. The container will automatically 
 docker stop container-name
 ```
 
-To reopen the environment, open VSCode and in the Command Palette run `Dev Containers: Reopen in Container`. Sometimes this bugs out, where VSCode attempts to connect and fails indefinitely. I have found that opening Docker Desktop first and manually starting the container and then running the reopen command seems to fix this issue.
+To reopen the environment, open VSCode and in the Command Palette run `Dev Containers: Reopen in Container`. Sometimes this bugs out, where VSCode attempts to connect and fails indefinitely. I have found that opening Docker Desktop first, manually starting the container, and then finally running the reopen command seems to fix this issue.
 
 ## Using without VSCode
 
@@ -43,26 +43,30 @@ If access to VSCode is not possible or undesired, one can manually build the ima
 docker build -f Dockerfile-develop -t rice-pilaf-dev .
 ```
 
-This will create an image of the RicePilaf development environment. To create a container with the codebase mounted, run:
+This will create an image of the RicePilaf development environment with the name `rice-pilaf-dev`. This will be a different image from the one created by VSCode's Dev Container.
+
+To create a container with the codebase mounted, run:
 
 ```bash
-docker run --mount type=bind,src=./,dst=/app --name rice-pilaf-dev rice-pilaf-dev
+docker run -p 8050:8050 --mount type=bind,src=./,dst=/app --name rice-pilaf-dev rice-pilaf-dev
 ```
 
-The container will now be running, accessible through:
+The container will now be running. A quick run through of all the parameters used here:
+
+- `-p 8050:8050` exposes the port 8050, which is the default port used by the RicePilaf web app.
+- `--mount type=bind,src=./,dst=/app` renders the current codebase accessible to the container as the directory `/app`. See [notes](#some-notes) for more information.
+- `-name rice-pilaf-dev` specifies the name of the container that will be created. You can change this to be shorter for convenience.
+- `rice-pilaf-dev` specifies which image to make a container from. If you chose a different name for the image when building, use that instead.
+
+Even though we've done all this work so that our codebase is visible to the container, the tools and packages are not accessible to the host machine and live solely inside the container. To access the container in the terminal, run:
 ```bash
 docker exec -it rice-pilaf-dev bash
 ```
 
-You can run commands through this terminal and develop separately using any IDE.
+You will now be in the container and able to execute commands on the codebase and modify with ease.
 
 ## Some Notes
 
 - Python and pip are orginally installed as  `python3` and `pip3`, but are available as `python` and `pip` because the `python-is-python3` is installed. This is for compatibility with the existing snakefiles, which invoke `python` rather than `python3`. (Which should just be using the `script:` directive rather than turning the scirpts into a command line tool) Wasteful to install? Maybe. But it's the fastest way I could think of doing this. If this offends anyone, feel free to make a PR.
 - Because the codebase is now mounted rather than portions being copied over into the container, this breaks some behavior from Dockerfile-worflow. Specifically, it installs ClusterONE and LazyFox into `/prepare_data/workflow/scripts/module_detection`. But since mounting happens after the container has been built, this is now impossible. As an alternative, the script `install_clusterone_and_lazyfox.sh` now resides in that path. Running it will perform the same installation performed by the dockerfile. Run this script as needed.
-<!-- - Because the codebase is now mounted rather than portions being copied over into the container, this breaks some behavior from Dockerfile-workflow. Specifically, it installs ClusterONE and LazyFox into `/prepare_data/workflow/scripts/module_detection`. But since mounting happens after the container has been built, this is now impossible. The alternative is thankfully, not too bad. These tools are now installed into `/usr/local/bin`, making them available directly in the command line. Unlike LazyFox which is compiled, ClusterONE is a java package. To work around this, this wrapper script is used:
-    ```bash
-    #!/bin/bash
-    java -jar /usr/local/lib/clusterone/cluster_one-1.0.jar "$@"
-    ```
-    This means that the existing Snakemake workflow and Dockerfile-workflow *will be* updated to align with this change. It's not backwards compatible, so maybe this will be reverted in favor of just running a script to download the things. -->
+- The codebase is mounted onto the `/app` directory. From container's perspective, the file directory `/app` is simply a valid path it can read and write to and from. In a manner of speaking, it's a way for the container to "escape" its containerization and work with the host machine's actual file system. Read more about [bind mounts here](https://docs.docker.com/engine/storage/bind-mounts/). 
