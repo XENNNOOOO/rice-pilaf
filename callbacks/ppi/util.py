@@ -80,6 +80,11 @@ COEXPRESSION_NETWORKS_VALUE_LABEL = [
 
 PPI_NETWORKS_VALUE_LABEL = [
     {
+        "value": "STRING",
+        "label": "STRING (Functional)",
+        "label_id": "string-functional",
+    },
+    {
         "value": "STRING-Physical",
         "label": "STRING (Physical Subnetwork)",
         "label_id": "string-physical",

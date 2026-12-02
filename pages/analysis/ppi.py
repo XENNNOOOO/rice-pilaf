@@ -166,6 +166,8 @@ string = html.Li(
                     "RicePilaf uses the component network derived from the ppi of "
                 ),
                 html.I("Oryza sativa "),
+                html.Span("subsp. "),
+                html.I("japonica "),
                 html.Span(
                     "genes across microarray experiments.",
                 ),
@@ -416,7 +418,7 @@ layout = html.Div(
                 dbc.RadioItems(
                     id="ppi-network",
                     options=PPI_NETWORKS_VALUE_LABEL,
-                    value="STRING-Physical",
+                    value="STRING",
                     inline=True,
                     className="ms-3 mt-1",
                 ),
