@@ -10,8 +10,8 @@ def filter_edges_to_file(STRING_file, threshold, output_dir):
     
     in_header = HAS_HEADER
 
-    with open(STRING_file) as network, open(f"{output_dir}", "w+") as f:
-        reader = csv.reader(network)
+    with open(STRING_file, "r") as network, open(f"{output_dir}", "w+") as f:
+        reader = csv.reader(network, delimiter="\t")
         for row in reader:
             if int(row[SCORE]) < threshold:
                 continue
