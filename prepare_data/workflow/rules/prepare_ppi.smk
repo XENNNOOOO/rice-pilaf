@@ -26,7 +26,7 @@ rule filter_network_to_threshold:
         network = PPI_NETWORKS_PATTERN
     shell:
         "python scripts/ppi_util/filter_network_to_threshold.py "\
-        "{input} {threshold} {output}"
+        "{input} {wildcards.threshold} {output}"
 
 rule prepare_uniprot_to_gene:
     input:
