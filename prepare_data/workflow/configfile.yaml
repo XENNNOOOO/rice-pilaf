@@ -55,7 +55,9 @@ networks:
 
 ppi_networks:
     - "STRING-Physical"
-    # - "STRING"
+    - "STRING"
+    - "STRING-400"
+    - "STRING-700"
 
 coexpression_networks:
     - "OS-CX"
