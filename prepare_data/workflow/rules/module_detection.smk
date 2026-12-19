@@ -86,7 +86,7 @@ rule execute_fox:
     params:
         wcc_threshold = lambda wildcards: config['module_detection_params']['fox'][wildcards.param]
     resources:
-        module_detection_token = 1
+        module_detection_token = 1,
         fox_token = 1
     shell:
         "scripts/module_detection/execute_lazyfox.sh {input} {params.wcc_threshold} {output}"
