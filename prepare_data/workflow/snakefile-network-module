@@ -17,6 +17,25 @@ rule all:
             for enrichment_subtype in enrichment_subtypes
         ],
 
+rule target:
+    input:
+        [
+            path.join(config["app_enrich_dir"],
+            f"STRING-400/output/{algo}/{param}/{enrichment_type}/{enrichment_subtype}/results/done")
+            for algo, params in config['module_detection_params'].items()
+            for param in params
+            for enrichment_type, enrichment_subtypes in config['enrichment_types'].items()
+            for enrichment_subtype in enrichment_subtypes
+        ],
+                [
+            path.join(config["app_enrich_dir"],
+            f"STRING-700/output/{algo}/{param}/{enrichment_type}/{enrichment_subtype}/results/done")
+            for algo, params in config['module_detection_params'].items()
+            for param in params
+            for enrichment_type, enrichment_subtypes in config['enrichment_types'].items()
+            for enrichment_subtype in enrichment_subtypes
+        ],
+
 rule only_ppi_networks:
     input:
         [
