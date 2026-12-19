@@ -3,7 +3,7 @@ NODE_B = 1
 SCORE = 2
 SEPARATOR = " "
 SPECIES_PREFIX_SEPARATOR = "."
-HAS_HEADER = True
+HAS_HEADER = False
 
 def filter_edges_to_file(STRING_file, threshold, output_dir):
     
@@ -19,8 +19,8 @@ def filter_edges_to_file(STRING_file, threshold, output_dir):
                 continue
             
             values = []
-            values.append(remove_prefix(col[NODE_A], SPECIES_PREFIX_SEPARATOR))
-            values.append(remove_prefix(col[NODE_B], SPECIES_PREFIX_SEPARATOR))
+            values.append(col[NODE_A])
+            values.append(col[NODE_B])
             values.append(col[SCORE])
 
             if int(col[SCORE]) < threshold:
@@ -29,10 +29,6 @@ def filter_edges_to_file(STRING_file, threshold, output_dir):
 
             f.write("\t".join(values))
             f.write("\n")
-
-
-def remove_prefix(string, separator):
-    return string.split(separator)[1]
 
 if __name__ == "__main__":
     import argparse
