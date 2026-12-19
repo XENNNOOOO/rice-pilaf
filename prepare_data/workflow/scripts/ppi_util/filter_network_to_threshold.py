@@ -1,3 +1,4 @@
+import csv
 NODE_A = 0
 NODE_B = 1
 SCORE = 2
@@ -10,22 +11,15 @@ def filter_edges_to_file(STRING_file, threshold, output_dir):
     in_header = HAS_HEADER
 
     with open(STRING_file) as network, open(f"{output_dir}", "w+") as f:
-        for row in network:
-            row = row.rstrip()
-            col = row.split(SEPARATOR)
-            
-            if in_header:
-                in_header = False
+        reader = csv.reader(network)
+        for row in reader:
+            if int(row[SCORE]) < threshold:
                 continue
             
             values = []
-            values.append(col[NODE_A])
-            values.append(col[NODE_B])
-            values.append(col[SCORE])
-
-            if int(col[SCORE]) < threshold:
-                continue
-            
+            values.append(row[NODE_A])
+            values.append(row[NODE_B])
+            values.append(row[SCORE])
 
             f.write("\t".join(values))
             f.write("\n")
