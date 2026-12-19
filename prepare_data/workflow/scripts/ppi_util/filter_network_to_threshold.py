@@ -3,7 +3,7 @@ NODE_B = 1
 SCORE = 2
 SEPARATOR = " "
 SPECIES_PREFIX_SEPARATOR = "."
-HAS_HEADER = True
+HAS_HEADER = False
 
 def filter_edges_to_file(STRING_file, threshold, output_dir):
     
