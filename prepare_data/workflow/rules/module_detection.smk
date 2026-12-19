@@ -25,6 +25,8 @@ rule execute_clusterone:
         path.join(config['mod_detect_dir'], "{network}/temp/clusterone/clusterone-results-{param}.csv")
     params:
         min_density = lambda wildcards: config['module_detection_params']['clusterone'][wildcards.param],
+    resources:
+        module_detection_token = 1
     shell:
         "java -jar {input.clusterone_jar_path} " \
         "--output-format csv " \
@@ -83,6 +85,9 @@ rule execute_fox:
         path.join(config['mod_detect_dir'], "{network}/temp/fox/fox-int-module-list-{param}.csv")
     params:
         wcc_threshold = lambda wildcards: config['module_detection_params']['fox'][wildcards.param]
+    resources:
+        module_detection_token = 1
+        fox_token = 1
     shell:
         "scripts/module_detection/execute_lazyfox.sh {input} {params.wcc_threshold} {output}"
 
@@ -95,6 +100,8 @@ rule execute_coach:
         affinity_threshold_value = lambda wildcards: config['module_detection_params']['coach'][wildcards.param]
     output:
         path.join(config['mod_detect_dir'], "{network}/temp/coach/coach-int-module-list-{param}.csv")
+    resources:
+        module_detection_token = 2
     shell:
         "python scripts/module_detection/detect-modules-via-coach.py " \
         "--affinity_threshold {params.affinity_threshold_value} {input} " \
@@ -109,6 +116,8 @@ rule execute_demon:
         merging_threshold_value = lambda wildcards: config['module_detection_params']['demon'][wildcards.param]
     output:
         path.join(config['mod_detect_dir'], "{network}/temp/demon/demon-int-module-list-{param}.csv")
+    resources:
+        module_detection_token = 2
     shell:
         "python scripts/module_detection/detect-modules-via-demon.py " \
         "--epsilon {params.merging_threshold_value} {input} " \
