@@ -17,6 +17,17 @@ rule strip_string_species_id:
         "python scripts/ppi_util/strip_string_species_id.py "\
         "{input} {output}"
 
+rule filter_network_to_threshold:
+    input:
+        path.join(config["network_dir"], "ppi_raw/{network}.txt")
+    output:
+        path.join(config["network_dir"], "ppi_raw/{network}-{threshold}.txt")
+    wildcard_constraints:
+        network = PPI_NETWORKS_PATTERN
+    shell:
+        "python scripts/ppi_util/filter_network_to_threshold.py "\
+        "{input} {threshold} {output}"
+
 rule prepare_uniprot_to_gene:
     input:
         "{0}/Nb/Nb_gene_descriptions.csv".format(config["gene_desc_dir"])
