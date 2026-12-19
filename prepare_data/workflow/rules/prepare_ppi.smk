@@ -19,9 +19,9 @@ rule strip_string_species_id:
 
 rule filter_network_to_threshold:
     input:
-        path.join(config["network_dir"], "ppi_raw/{network}.txt")
+        path.join(config["network_dir"], "{network}.txt")
     output:
-        path.join(config["network_dir"], "ppi_raw/{network}-{threshold}.txt")
+        path.join(config["network_dir"], "{network}-{threshold}.txt")
     wildcard_constraints:
         network = PPI_NETWORKS_PATTERN
     shell:
